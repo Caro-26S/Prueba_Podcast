@@ -1,0 +1,6 @@
+.header {
+    padding: 1rem;
+    border-bottom: 1px solid #ccc;
+    cursor: pointer;
+    background-color: #f8f8f8;
+}
