@@ -1,0 +1,25 @@
+<section class="podcast-list">
+    <div class="search-bar">
+        <input 
+            type="text" 
+            placeholder="Search podcasts..." 
+            (input)="filter($event.target.value)" 
+        />
+        <span class="counter">{{filtered.length}}</span>
+    </div>
+
+    @if (loading) {
+        <app-loader></app-loader>
+    } @else {
+        <div class="grid">
+            @for (podcast of filtered; track podcast.id) {
+                <article class="podcast-card">
+                        <img [src]="podcast.image" alt="{{ podcast.title }}" class="podcast-image" />
+                        <h3 class=""podcast-title>{{ podcast.title }}</h3>
+                        <p class="podcast-author">{{ podcast.author }}</p>
+                </article>
+            }
+        </div>
+    }
+
+</section>

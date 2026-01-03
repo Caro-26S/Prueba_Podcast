@@ -1,32 +1,36 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { response } from 'express';
-import { map } from 'rxjs';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { Podcast } from '../models/podcast';
+import { Episode } from '../models/episode';
 
 @Injectable({
   providedIn: 'root',
 })
-export class Podcast {
-  private cors = 'https://allorigins.win/raw?url=';
+export class PodcastService {
+  private cors = 'https://api.allorigins.win/get?url=';
 
   constructor(private http: HttpClient) {}
 
-  getTopPodcasts() {
+  getTopPodcasts(): Observable<Podcast[]> {
     const url = 'https://itunes.apple.com/us/rss/toppodcasts/limit=10/genre=1310/json';
 
-    return this.http.get<any>(this.cors + encodeURIComponent(url)).pipe(
-      map((response) => {
-      response.feed.entry.map((entry: any) => ({
-        id: entry.id.attributes['im:id'],
-        title: entry['im:name'].label,
-        author: entry['im:artist'].label,
-        image: entry['im:image'][2].label,
-      }));
-      })
+    return this.http.get<any>(this.cors + encodeURIComponent(url))
+    .pipe(
+        map(response => {
+          const data = JSON.parse(response.contents);
+        return data.feed.entry.map((entry: any): Podcast => ({
+          id: entry.id.attributes['im:id'],
+          title: entry['im:name'].label,
+          author: entry['im:artist'].label,
+          image: entry['im:image'][2].label,
+        }))
+      }) 
     );
   }
 
-  getPodcastDetails(podcastId: string) {
+  getPodcastDetails(podcastId: string): Observable<Podcast> {
     const url = 'https://itunes.apple.com/lookup?id=${podcastId}';
 
     return this.http.get<any>(this.cors + encodeURIComponent(url)).pipe( 
@@ -44,7 +48,7 @@ export class Podcast {
     );
   }
 
-  getEpisodes(podcastId: string) {
+  getEpisodes(podcastId: string): Observable<Episode[]> {
     const url = 'https://itunes.apple.com/lookup?id=${podcastId}&entity=podcastEpisode';
 
     return this.http.get<any>(this.cors + encodeURIComponent(url)).pipe(

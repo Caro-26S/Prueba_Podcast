@@ -4,5 +4,5 @@ export interface Podcast {
     author: string;
     image: string;
     description?: string;
-    feedUrl: string;
+    feedUrl?: string;
 }
